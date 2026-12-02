@@ -220,6 +220,7 @@ machineguard-ai/
 │   └── figures/                  # 12 PNG
 ├── README.md
 ├── requirements.txt
+├── .gitattributes
 └── .gitignore
 ```
 
@@ -231,6 +232,10 @@ machineguard-ai/
 - `metadata.json` : provenance, contrôles, versions, UDI ordonnés, essais, choix et seuils.
 - `ml_metrics.csv` : résultats réels, schema stable ci-dessous.
 - `figures/` : EDA, preprocessing, matrices de confusion, ROC, PR et comparaison finale.
+
+Le fichier supplémentaire `.gitattributes` est nécessaire pour préserver exactement les octets
+du CSV UCI et son SHA-256 sur Windows, Linux et macOS, indépendamment de `core.autocrlf`.
+Les autres fichiers texte utilisent des fins de ligne LF ; les modèles, arrays et PNG sont binaires.
 
 ```text
 model,split,threshold,accuracy,precision,recall,f1,roc_auc,pr_auc,tn,fp,fn,tp,training_seconds

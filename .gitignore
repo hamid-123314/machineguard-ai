@@ -1,5 +1,6 @@
 .venv/
 .work/
+.playwright-mcp/
 __pycache__/
 *.py[cod]
 .ipynb_checkpoints/

@@ -1,0 +1,5 @@
+* text=auto eol=lf
+data/raw/ai4i2020.csv -text
+*.joblib binary
+*.npz binary
+*.png binary
