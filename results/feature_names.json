@@ -1,0 +1,36 @@
+{
+  "original_input_features": [
+    "Type",
+    "Air temperature [K]",
+    "Process temperature [K]",
+    "Rotational speed [rpm]",
+    "Torque [Nm]",
+    "Tool wear [min]"
+  ],
+  "numerical_features": [
+    "Air temperature [K]",
+    "Process temperature [K]",
+    "Rotational speed [rpm]",
+    "Torque [Nm]",
+    "Tool wear [min]"
+  ],
+  "categorical_feature": "Type",
+  "categories": [
+    "L",
+    "M",
+    "H"
+  ],
+  "transformed_features": [
+    "numeric__Air temperature [K]",
+    "numeric__Process temperature [K]",
+    "numeric__Rotational speed [rpm]",
+    "numeric__Torque [Nm]",
+    "numeric__Tool wear [min]",
+    "type__Type_L",
+    "type__Type_M",
+    "type__Type_H"
+  ],
+  "transformed_feature_count": 8,
+  "target": "Machine failure",
+  "positive_label": 1
+}
