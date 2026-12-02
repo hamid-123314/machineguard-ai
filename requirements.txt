@@ -1,0 +1,12 @@
+# Validated with Python 3.12 on Windows; Python 3.11 is also supported by these releases.
+numpy==2.4.3
+pandas==3.1.1
+scipy==1.17.1
+matplotlib==3.10.8
+seaborn==0.13.2
+scikit-learn==1.8.0
+joblib==1.5.3
+notebook==7.5.5
+ipykernel==7.2.0
+nbclient==0.10.4
+nbformat==5.10.4
