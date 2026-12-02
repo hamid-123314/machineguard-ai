@@ -1,22 +1,439 @@
-# MachineGuard AI — Industrial Predictive Maintenance
+<div align="center">
 
-Contribution **étudiant 1 : Data Science et Machine Learning**, sur AI4I 2020.
-Le projet classe l'état de panne courant d'une machine à partir de six attributs.
-Il illustre une démarche de maintenance industrielle en contexte Industry 4.0 ;
-il ne prédit ni une date de panne ni une Remaining Useful Life.
+# MachineGuard AI
 
-## Périmètre et état
+### Industrial Predictive Maintenance
 
-- **Étudiant 1 terminé et vérifié** : EDA, qualité des données, preprocessing, splits communs,
-  Random Forest, SVM, choix des seuils, évaluation et artefacts rechargeables.
-- **Étudiant 2 à réaliser** : MLP TensorFlow/Keras et comparaison avec les baselines.
-- **Étudiant 3 à réaliser** : application Streamlit utilisant les artefacts existants.
+**Des mesures machine aux décisions de maintenance : une base commune pour Data Science, Machine Learning et Deep Learning.**
 
-Aucun MLP ni dashboard n'est implémenté ici. Les objectifs sont de détecter les pannes rares,
-quantifier les faux négatifs et fournir une base reproductible aux trois étudiants.
-Les trois notebooks livrés contiennent leurs sorties d'exécution réelles, sans cellule en erreur.
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![scikit-learn 1.8.0](https://img.shields.io/badge/scikit--learn-1.8.0-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
+[![Jupyter](https://img.shields.io/badge/Jupyter-Notebooks-F37626?style=for-the-badge&logo=jupyter&logoColor=white)](https://jupyter.org/)
 
-## Données et attribution
+[![NumPy](https://img.shields.io/badge/NumPy-2.4.3-013243?style=flat-square&logo=numpy&logoColor=white)](https://numpy.org/)
+[![pandas](https://img.shields.io/badge/pandas-3.1.1-150458?style=flat-square&logo=pandas&logoColor=white)](https://pandas.pydata.org/)
+[![Matplotlib](https://img.shields.io/badge/Matplotlib-3.10.8-11557C?style=flat-square)](https://matplotlib.org/)
+[![Seaborn](https://img.shields.io/badge/Seaborn-0.13.2-4C72B0?style=flat-square)](https://seaborn.pydata.org/)
+[![Git](https://img.shields.io/badge/Git-Collaboration-F05032?style=flat-square&logo=git&logoColor=white)](https://git-scm.com/)
+
+**Étudiant 1 : terminé et vérifié · Étudiant 2 : MLP à réaliser · Étudiant 3 : Streamlit à réaliser**
+
+[Démarrer](#demarrer) · [Étudiant 2 — MLP](#etudiant-2) · [Étudiant 3 — Streamlit](#etudiant-3) · [Contribuer](#contribuer) · [Résultats](#resultats)
+
+</div>
+
+---
+
+> [!IMPORTANT]
+> **Pour les deux camarades : les données préparées et les modèles ML sont déjà livrés.**
+> Cloner le dépôt, installer l’environnement et vérifier les artefacts suffit pour commencer.
+> Il n’est pas nécessaire de relancer les notebooks 01 à 03 ni de réentraîner Random Forest ou SVM.
+
+Le projet détecte la **panne courante** à partir de six attributs du dataset synthétique AI4I 2020.
+Il s’agit d’un projet académique Industry 4.0, sans estimation de date de panne ni de Remaining Useful Life.
+La contribution livrée couvre l’EDA, le preprocessing, les splits partagés, Random Forest, SVM et leur évaluation.
+TensorFlow/Keras et Streamlit sont des **travaux à venir**, pas des fonctionnalités déjà disponibles.
+
+<a id="demarrer"></a>
+## 1. Démarrer — procédure commune aux deux camarades
+
+### Étape 1 — Préparer l’accès et les outils
+
+Installer **Git** et **Python 3.12**, puis ouvrir PowerShell ou le terminal de VS Code.
+Le projet a été exécuté sous Windows avec Python 3.12.1. Python 3.11 est compatible avec
+les versions déclarées mais n’a pas été testé ici. Un compte GitHub est nécessaire pour proposer ses changements.
+
+```powershell
+git --version
+python --version
+```
+
+Le dépôt étant public, **aucune invitation n’est nécessaire pour le cloner**.
+Pour pousser une branche dans `saadshr/machineguard-ai`, il faut un accès en écriture :
+le propriétaire ajoute chaque camarade dans **Settings → Collaborators**, puis le camarade accepte l’invitation.
+Sans cet accès, utiliser le parcours Fork ci-dessous avant le premier push.
+
+### Étape 2 — Cloner le dépôt sur sa machine
+
+Depuis le dossier où vous rangez vos projets :
+
+```powershell
+git clone https://github.com/saadshr/machineguard-ai.git
+cd machineguard-ai
+git remote -v
+git status
+```
+
+Résultat attendu : branche `main`, répertoire de travail propre et remote `origin`
+pointant vers `https://github.com/saadshr/machineguard-ai.git`.
+Garder le terminal à la **racine `machineguard-ai/`** pour les commandes et exemples suivants.
+
+<details>
+<summary><strong>Pas d’accès en écriture ? Utiliser un Fork</strong></summary>
+
+1. Ouvrir [le dépôt GitHub](https://github.com/saadshr/machineguard-ai), cliquer **Fork**, puis **Create fork** sous son propre compte.
+2. Après le clonage ci-dessus, remplacer `VOTRE_LOGIN` par son identifiant GitHub dans ces commandes :
+
+```powershell
+git remote rename origin upstream
+git remote add origin https://github.com/VOTRE_LOGIN/machineguard-ai.git
+git remote -v
+```
+
+`origin` désigne alors votre Fork ; `upstream` désigne le projet commun.
+Les commandes de push vers `origin` des sections suivantes restent les mêmes.
+La Pull Request devra cibler `saadshr/machineguard-ai`, branche `main`.
+
+</details>
+
+### Étape 3 — Créer et installer l’environnement
+
+**Windows PowerShell :**
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m pip check
+```
+
+**Linux / macOS :**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m pip check
+```
+
+Résultat attendu de `pip check` : `No broken requirements found.`
+L’environnement Windows a été validé ; Linux et macOS ne l’ont pas été dans cette contribution.
+
+> [!TIP]
+> Si PowerShell bloque l’activation, utiliser directement `.venv\Scripts\python.exe` à la place de `python`
+> dans les commandes suivantes. Cela évite de modifier la politique de sécurité de la machine.
+> Pour ouvrir Jupyter sans activation : `.venv\Scripts\jupyter.exe notebook`.
+
+### Étape 4 — Vérifier que les livrables sont utilisables
+
+Ouvrir l’interpréteur avec `python`, coller ce bloc, puis utiliser `exit()` pour revenir au terminal.
+Ce contrôle charge les artefacts existants ; il n’entraîne aucun modèle.
+
+```python
+from pathlib import Path
+import hashlib
+import json
+import joblib
+import numpy as np
+
+with open("results/metadata.json", encoding="utf-8") as file:
+    metadata = json.load(file)
+data = np.load("data/processed/dataset_splits.npz", allow_pickle=False)
+assert data["X_train"].shape == (7000, 8)
+assert data["X_val"].shape == data["X_test"].shape == (1500, 8)
+assert data["X_train"].dtype == np.float32
+assert hashlib.sha256(Path("data/raw/ai4i2020.csv").read_bytes()).hexdigest() == metadata["dataset"]["sha256"]
+preprocessor = joblib.load("models/preprocessor.joblib")
+for name in ("random_forest", "svm"):
+    model = joblib.load(f"models/{name}.joblib")
+    assert model.predict_proba(data["X_test"][:1]).shape == (1, 2)
+    assert 0 <= metadata["models"][name]["threshold"] <= 1
+print("OK : splits, empreinte UCI, preprocessor, modeles et seuils disponibles.")
+```
+
+Si le message `OK` apparaît, passer directement à **sa section de travail** ci-dessous.
+Les dépendances communes sont fixées dans `requirements.txt` ; les fichiers joblib nécessitent
+notamment **scikit-learn 1.8.0**. Charger uniquement des artefacts provenant d’une source de confiance.
+
+<a id="etudiant-2"></a>
+## 2. Étudiant 2 — développer le MLP TensorFlow/Keras
+
+**Point de départ :** les six arrays de `data/processed/dataset_splits.npz`.
+**Objectif :** entraîner un MLP, choisir ses réglages sur validation et comparer ses résultats aux deux baselines.
+
+### A. Créer sa branche
+
+```powershell
+git switch -c feat/deep-learning
+```
+
+### B. Préparer les dépendances et le notebook
+
+Créer `requirements-dl.txt` à la racine avec ce contenu initial :
+
+```text
+-r requirements.txt
+tensorflow
+```
+
+Le resolver devra trouver une version compatible avec Python 3.12 et les versions communes.
+Vérifier cette résolution avant de l’installer :
+
+```powershell
+python -m pip install --dry-run -r requirements-dl.txt
+python -m pip install -r requirements-dl.txt
+python -m pip check
+python -m pip show tensorflow
+jupyter notebook
+```
+
+Ces commandes supposent que **vous avez créé `requirements-dl.txt`**. TensorFlow n’est pas installé
+ni validé dans la contribution actuelle. Après les tests, remplacer `tensorflow` par
+`tensorflow==VERSION_INSTALLEE` dans ce fichier, en utilisant la version affichée par `pip show`.
+Ne pas mettre à jour les bibliothèques communes au hasard pour résoudre un conflit.
+Créer `notebooks/04_deep_learning.ipynb` et choisir le kernel de l’environnement `.venv`.
+Dans ce notebook, reprendre la résolution de `ROOT` présente dans le notebook 02 et charger le NPZ
+via `ROOT / "data/processed/dataset_splits.npz"`. Les exemples ci-dessous s’exécutent depuis la racine.
+
+### C. Charger exactement les mêmes données
+
+```python
+import numpy as np
+
+data = np.load("data/processed/dataset_splits.npz", allow_pickle=False)
+X_train, X_val, X_test = data["X_train"], data["X_val"], data["X_test"]
+y_train, y_val, y_test = data["y_train"], data["y_val"], data["y_test"]
+print(X_train.shape, X_train.dtype, y_train.dtype)  # (7000, 8), float32, int64
+```
+
+Utiliser une dimension d'entrée **8** et le label positif **1**. Ne pas refaire les splits,
+le scaling ou l'encodage. Ajouter TensorFlow/Keras seulement lors du développement du MLP.
+Si des class weights sont employés, les calculer à partir de `y_train` uniquement :
+
+```python
+from sklearn.utils.class_weight import compute_class_weight
+
+classes = np.array([0, 1])
+weights = compute_class_weight("balanced", classes=classes, y=y_train)
+class_weight = dict(zip(classes.tolist(), weights.tolist()))
+```
+
+### D. Réaliser et livrer sa partie
+
+1. Construire le MLP avec **8 entrées**, à partir des arrays déjà transformés.
+2. Entraîner sur `X_train` / `y_train` ; utiliser `X_val` / `y_val` pour l’early stopping et les hyperparamètres.
+3. Choisir le seuil sur validation uniquement, avec une règle explicite et reproductible.
+4. Évaluer le modèle final sur le **même test** : accuracy, precision, recall, F1, ROC-AUC,
+   Average Precision et TN/FP/FN/TP. Calculer les AUC à partir des scores continus.
+5. Sauvegarder `models/mlp.keras`, `results/dl_metrics.csv` et les nouvelles figures dans `results/figures/`.
+   Employer `model="mlp"`, `split="test"` et le même schéma CSV que `ml_metrics.csv`.
+6. Ajouter une entrée `models.mlp` à `results/metadata.json` avec le chemin du modèle,
+   le seuil, la règle de sélection et les versions utilisées ; préserver toutes les entrées RF/SVM existantes.
+7. Exécuter le notebook intégralement, recharger `mlp.keras`, vérifier une prédiction, puis documenter
+   les résultats réels et l’installation Deep Learning dans ce README.
+
+> [!IMPORTANT]
+> Ne pas refaire les splits ni le preprocessing. Ne pas utiliser le test pour choisir l’architecture,
+> l’early stopping ou le seuil. Les class weights éventuels viennent de `y_train` uniquement.
+> Conserver les modèles RF/SVM et leurs résultats pour une comparaison équitable.
+
+**Partie terminée quand :** le notebook s’exécute sans erreur, le modèle se recharge,
+les métriques sont recalculables et le seuil MLP est disponible pour l’étudiant 3.
+Pour publier, suivre [le workflow de contribution](#contribuer).
+
+<a id="etudiant-3"></a>
+## 3. Étudiant 3 — développer l’application Streamlit
+
+**Point de départ :** `models/`, `results/metadata.json`, `results/ml_metrics.csv` et les figures.
+**Objectif :** proposer une saisie machine, appliquer les modèles disponibles et présenter leurs résultats.
+L’application peut commencer avec Random Forest et SVM sans attendre la livraison du MLP.
+
+### A. Créer sa branche
+
+```powershell
+git switch -c feat/streamlit-app
+```
+
+### B. Préparer les dépendances et le point d’entrée
+
+Créer `requirements-app.txt` à la racine avec ce contenu initial :
+
+```text
+-r requirements.txt
+streamlit
+```
+
+Installer une version compatible avec les dépendances communes, puis contrôler cet environnement :
+
+```powershell
+python -m pip install --dry-run -r requirements-app.txt
+python -m pip install -r requirements-app.txt
+python -m pip check
+python -m pip show streamlit
+```
+
+Ce fichier et l’application restent à créer par l’étudiant 3. Streamlit n’est ni installé ni testé ici.
+Après les tests, remplacer `streamlit` par `streamlit==VERSION_INSTALLEE`, en utilisant la version
+affichée par `pip show`, et créer `app.py` à la racine.
+Dans l’application, utiliser `Path(__file__).resolve().parent` comme racine des chemins d’artefacts.
+
+### C. Respecter le contrat d’inférence
+
+Les colonnes brutes attendues sont, dans l’ordre :
+
+- `Type` : catégorie **L, M ou H**.
+- `Air temperature [K]` et `Process temperature [K]` : températures en kelvin.
+- `Rotational speed [rpm]` : vitesse de rotation en rpm.
+- `Torque [Nm]` : couple en Nm.
+- `Tool wear [min]` : usure en minutes.
+
+L’exemple suivant fonctionne depuis la racine et utilise des **mesures inventées de démonstration**,
+pas une observation industrielle réelle. Il montre le chargement et la prédiction sans réentraînement.
+
+```python
+import json
+import joblib
+import numpy as np
+import pandas as pd
+
+preprocessor = joblib.load("models/preprocessor.joblib")
+model = joblib.load("models/random_forest.joblib")
+with open("results/metadata.json", encoding="utf-8") as file:
+    metadata = json.load(file)
+
+raw = pd.DataFrame([{
+    "Type": "M",
+    "Air temperature [K]": 300.0,
+    "Process temperature [K]": 310.0,
+    "Rotational speed [rpm]": 1500,
+    "Torque [Nm]": 40.0,
+    "Tool wear [min]": 100,
+}])
+raw = raw.loc[:, metadata["feature_names"]["original_input_features"]]
+transformed = preprocessor.transform(raw).astype(np.float32)
+assert transformed.shape == (1, 8)
+probability = float(model.predict_proba(transformed)[0, 1])
+threshold = metadata["models"]["random_forest"]["threshold"]
+prediction = int(probability >= threshold)
+print({"failure_probability": probability, "threshold": threshold, "prediction": prediction})
+```
+
+**Appliquer le préprocesseur exactement une fois** : six colonnes brutes deviennent huit features.
+Pour SVM, charger `models/svm.joblib` et le seuil `metadata["models"]["svm"]["threshold"]`.
+Utiliser les scores et le seuil stocké, plutôt que la règle par défaut de `model.predict()`.
+La baseline retenue selon l’AP de validation est accessible via `metadata["model_selection"]["best_baseline"]`.
+
+### D. Réaliser et livrer sa partie
+
+1. Créer un formulaire pour les six entrées, avec unités explicites, valeurs finies et validation de L/M/H.
+2. Charger les artefacts existants ; permettre de choisir RF/SVM et afficher la décision et le score du modèle.
+3. Présenter les métriques de `results/ml_metrics.csv`, les matrices de confusion et les courbes disponibles.
+4. Indiquer clairement que les données sont synthétiques et que le score n’est pas une probabilité industrielle calibrée.
+5. Vérifier le comportement sur une saisie valide, une valeur manquante, une catégorie invalide et un artefact absent.
+6. Après intégration du MLP dans `main`, récupérer la mise à jour puis ajouter ce modèle avec son propre seuil.
+   Conserver RF/SVM utilisables tant que l’artefact MLP n’est pas disponible.
+7. Tester l’interface dans un navigateur et ajouter les commandes de lancement validées au README.
+
+Une fois `app.py` créé, lancer depuis la racine :
+
+```powershell
+python -m streamlit run app.py
+```
+
+**Partie terminée quand :** l’application démarre, valide les entrées, charge les artefacts sans entraînement,
+applique les seuils enregistrés et présente les métriques correctement.
+Pour publier, suivre le workflow ci-dessous.
+
+<a id="contribuer"></a>
+## 4. Contribuer — partager son travail avec l’équipe
+
+### Avant chaque commit
+
+```powershell
+git status
+git diff
+```
+
+Exécuter les contrôles de sa partie et sélectionner les fichiers explicitement.
+Ne jamais committer `.venv/`, `.env`, des tokens, caches ou captures temporaires.
+Les exemples ci-dessous s’utilisent **après avoir créé et vérifié les fichiers indiqués** :
+
+**Étudiant 2 :**
+
+```powershell
+git add -- notebooks/04_deep_learning.ipynb models/mlp.keras results/dl_metrics.csv results/metadata.json requirements-dl.txt
+git diff --cached
+git commit -m "feat(dl): train and evaluate MLP on shared splits"
+git push -u origin feat/deep-learning
+```
+
+**Étudiant 3 :**
+
+```powershell
+git add -- app.py requirements-app.txt
+git diff --cached
+git commit -m "feat(app): implement Streamlit prediction interface"
+git push -u origin feat/streamlit-app
+```
+
+Ajouter séparément les nouvelles figures et la documentation avec leurs chemins exacts,
+en plusieurs commits cohérents si nécessaire. Éviter de réécrire le README en entier : compléter
+sa section et conserver les informations de l’autre étudiant.
+
+### Ouvrir une Pull Request
+
+1. Sur GitHub, ouvrir **Pull requests → New pull request**.
+2. Choisir **base : `main`** et **compare : sa branche**.
+3. Pour un Fork, cliquer **compare across forks**, puis choisir son Fork comme source
+   et `saadshr/machineguard-ai` comme dépôt de destination.
+4. Décrire les changements, les résultats réels, les tests exécutés et les limites restantes.
+5. Faire relire la Pull Request par un autre membre avant la fusion.
+
+Cloner donne une copie locale ; **commit** enregistre localement ; **push** envoie la branche ;
+la **Pull Request** permet sa revue avant intégration à `main`.
+
+### Récupérer les changements de l’équipe
+
+Avec un accès direct, une fois ses changements locaux commités :
+
+```powershell
+git switch main
+git pull --ff-only origin main
+git switch feat/streamlit-app
+git merge main
+```
+
+Remplacer `feat/streamlit-app` par `feat/deep-learning` pour l’étudiant 2.
+Avec un Fork, remplacer `git pull --ff-only origin main` par :
+
+```powershell
+git fetch upstream
+git merge --ff-only upstream/main
+```
+
+Exécuter ces deux commandes en étant sur `main`, puis revenir sur sa branche et faire `git merge main`.
+Si une fusion signale un conflit, le résoudre avec l’équipe avant de continuer ; ne pas utiliser de force push.
+
+---
+
+<a id="resultats"></a>
+## 5. Résultats livrés — étudiant 1
+
+Les AUC utilisent `predict_proba(... )[:, 1]`, jamais les classes binaires.
+**PR-AUC désigne ici `average_precision_score` (Average Precision/AP)**, et non une intégrale
+trapézoïdale. Seules les décisions binaires appliquent les seuils issus de validation.
+Le temps mesuré concerne uniquement le fit du candidat retenu, hors autres essais et preprocessing.
+
+- **random_forest** : AP = 0.7499, ROC-AUC = 0.9780, precision = 0.3945, recall = 0.8431, F1 = 0.5375, accuracy = 0.9507. Seuil = 0.12500000. TN/FP/FN/TP = 1383/66/8/43. Entraînement du candidat retenu : 2.37 s.
+- **svm** : AP = 0.6208, ROC-AUC = 0.9671, precision = 0.3306, recall = 0.7843, F1 = 0.4651, accuracy = 0.9387. Seuil = 0.11989645. TN/FP/FN/TP = 1368/81/11/40. Entraînement du candidat retenu : 3.85 s.
+
+`random_forest` détecte 43 des 51 pannes du test et produit 66 fausses alertes. `svm` détecte 40 des 51 pannes du test et produit 81 fausses alertes. Le meilleur recall revient à `random_forest`. Les AP dépassent largement la prévalence du test ; cela reste compatible avec un benchmark synthétique structuré, sans preuve de performance terrain.
+
+![Comparaisondes métriques de test : table générée](results/figures/11_ml_comparison.png)
+
+<details>
+<summary><strong>Voir les matrices de confusion et les courbes ROC / Precision–Recall</strong></summary>
+
+![Matrice de confusion Random Forest](results/figures/07_rf_confusion_matrix.png)
+![Matrice de confusion SVM](results/figures/08_svm_confusion_matrix.png)
+![Courbes ROC sur test](results/figures/09_roc_comparison.png)
+![Courbes Precision–Recall sur test](results/figures/10_pr_comparison.png)
+
+</details>
+
+Ces **12 PNG à 180 DPI** sont issus des exécutions réelles. Les tables sont des figures générées, pas des captures d’écran de Jupyter.
+
+## 6. Données et attribution
 
 [AI4I 2020 Predictive Maintenance Dataset — UCI](https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset),
 2020, [DOI 10.24432/C5HS5C](https://doi.org/10.24432/C5HS5C).
@@ -42,7 +459,7 @@ Le découpage aléatoire par ligne ne démontre pas la généralisation temporel
 L'EDA globale est descriptive ; les scores du test n'interviennent dans aucun réglage.
 Cette étude n'est pas une expérience confirmatoire entièrement aveugle.
 
-## Résultats de l'EDA et qualité
+## 7. Exploration et qualité des données
 
 Le dataset contient **339 pannes (3,39 %) et 9 661 états normaux (96,61 %)**.
 Prédire toujours « normal » atteint 96,61 % d'accuracy mais un recall de panne nul.
@@ -59,14 +476,19 @@ Ces contrôles ne constituent pas des limites physiques certifiées de capteurs.
 La cible originale reste la référence ; ces lignes sont montrées dans les notebooks et conservées.
 Aucune suppression d'outlier, panne ou observation rare ; aucune imputation ni correction silencieuse.
 
-![Premières lignes : figure de table générée](results/figures/01_dataset_overview.png)
+<details>
+<summary><strong>Voir les 6 figures d’exploration</strong></summary>
+
+![Premières lignes: figure de table générée](results/figures/01_dataset_overview.png)
 ![Déséquilibre de classe](results/figures/02_class_distribution.png)
 ![Distributions numériques avec unités](results/figures/03_numeric_distributions.png)
 ![Corrélations des prédicteurs](results/figures/04_correlation_heatmap.png)
 ![Distributions selon la cible](results/figures/05_failure_comparison.png)
 ![Répartition et taux de panne par Type](results/figures/12_type_distribution.png)
 
-## Méthodologie et architecture
+</details>
+
+## 8. Méthodologie et architecture
 
 ```mermaid
 flowchart LR
@@ -80,6 +502,12 @@ flowchart LR
     H --> I[Test : évaluation finale]
     E --> J[Preprocessor sauvegardé]
     H --> K[Modèles et metadata]
+    classDef source fill:#e8f1fb,stroke:#2563eb,color:#102a43
+    classDef process fill:#e8f7f5,stroke:#0f766e,color:#123b36
+    classDef evaluation fill:#fff3df,stroke:#b45309,color:#62350c
+    class A,B,C source
+    class D,E,F,J process
+    class G,H,I,K evaluation
 ```
 
 Le choix minimal est de conserver la logique dans trois notebooks pédagogiques,
@@ -139,66 +567,7 @@ Un éventuel classement différent sur test ne change pas cette sélection.
 `probability=True` utilise une calibration interne au train de SVC ; aucune calibration
 externe ni pertinence industrielle de ces probabilités n'est démontrée.
 
-## Évaluation finale sur test
-
-Les AUC utilisent `predict_proba(... )[:, 1]`, jamais les classes binaires.
-**PR-AUC désigne ici `average_precision_score` (Average Precision/AP)**, et non une intégrale
-trapézoïdale. Seules les décisions binaires appliquent les seuils issus de validation.
-Le temps mesuré concerne uniquement le fit du candidat retenu, hors autres essais et preprocessing.
-
-- **random_forest** : AP = 0.7499, ROC-AUC = 0.9780, precision = 0.3945, recall = 0.8431, F1 = 0.5375, accuracy = 0.9507. Seuil = 0.12500000. TN/FP/FN/TP = 1383/66/8/43. Entraînement du candidat retenu : 2.37 s.
-- **svm** : AP = 0.6208, ROC-AUC = 0.9671, precision = 0.3306, recall = 0.7843, F1 = 0.4651, accuracy = 0.9387. Seuil = 0.11989645. TN/FP/FN/TP = 1368/81/11/40. Entraînement du candidat retenu : 3.85 s.
-
-`random_forest` détecte 43 des 51 pannes du test et produit 66 fausses alertes. `svm` détecte 40 des 51 pannes du test et produit 81 fausses alertes. Le meilleur recall revient à `random_forest`. Les AP dépassent largement la prévalence du test ; cela reste compatible avec un benchmark synthétique structuré, sans preuve de performance terrain.
-
-![Comparaison des métriques de test : table générée](results/figures/11_ml_comparison.png)
-![Matrice de confusion Random Forest](results/figures/07_rf_confusion_matrix.png)
-![Matrice de confusion SVM](results/figures/08_svm_confusion_matrix.png)
-![Courbes ROC sur test](results/figures/09_roc_comparison.png)
-![Courbes Precision–Recall sur test](results/figures/10_pr_comparison.png)
-
-Ces **12 PNG à 180 DPI** proviennent des données, DataFrames et modèles effectivement exécutés.
-Les tables sont des figures générées, **pas des captures d'écran** de Jupyter.
-
-## Installation et exécution
-
-Environnement validé : **Python 3.12 sur Windows**. Python 3.11 est compatible avec les versions
-déclarées mais n'a pas été testé ici. `requirements.txt` fixe les dépendances directes, dont
-NumPy, pandas, SciPy, scikit-learn et Jupyter ; il ne verrouille pas toutes les dépendances transitives.
-Les versions scientifiques utilisées sont aussi enregistrées dans `metadata.json`.
-TensorFlow, Streamlit et Plotly ne sont pas nécessaires à la contribution actuelle.
-
-```powershell
-git clone https://github.com/saadshr/machineguard-ai.git
-cd machineguard-ai
-python --version
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python -m pip check
-jupyter notebook
-```
-
-Linux/macOS : remplacer l'activation par `source .venv/bin/activate` ; utiliser `python3`
-si `python` n'est pas disponible. L'installation et l'exécution hors Windows ne sont pas testées ici.
-Sélectionner le kernel de l'environnement créé ; au besoin :
-
-```powershell
-python -m ipykernel install --user --name machineguard-ai --display-name "Python (MachineGuard AI)"
-```
-
-Exécuter **Restart Kernel and Run All** dans cet ordre :
-
-1. `notebooks/01_eda.ipynb`
-2. `notebooks/02_preprocessing.ipynb`
-3. `notebooks/03_machine_learning.ipynb`
-
-Les chemins sont résolus depuis la racine ou `notebooks/`, sans chemin absolu local.
-Le notebook 01 ne télécharge pas à chaque exécution : le CSV authentique est déjà versionné.
-Relancer 02 régénère les metadata et splits ; il faut alors relancer 03 pour remettre modèles,
-seuils et résultats en cohérence. Les temps de fit peuvent varier entre machines.
-
-## Structure et artefacts livrés
+## 9. Structure et contrat des artefacts
 
 ```text
 machineguard-ai/
@@ -245,79 +614,27 @@ Les noms stables sont `random_forest` et `svm`, avec `split="test"`. L'inférenc
 sans réexécuter les notebooks. Charger uniquement des fichiers joblib de confiance et conserver
 la version scikit-learn 1.8.0 : la compatibilité des fichiers pickle entre versions n'est pas garantie.
 
-## Transmission à l'étudiant 2 — MLP
+## 10. Reproduire la contribution de l’étudiant 1
 
-Cloner, installer l'environnement puis charger les mêmes splits :
+Cette section concerne la reproduction des expériences ; elle est **facultative pour démarrer les parties 2 et 3**.
+Après l’installation commune, ouvrir `jupyter notebook`, sélectionner le kernel de `.venv`, puis exécuter
+**Restart Kernel and Run All**, dans cet ordre :
 
-```python
-import numpy as np
+1. `notebooks/01_eda.ipynb` — exploration et figures.
+2. `notebooks/02_preprocessing.ipynb` — preprocessing et splits.
+3. `notebooks/03_machine_learning.ipynb` — modèles, seuils et évaluation.
 
-data = np.load("data/processed/dataset_splits.npz", allow_pickle=False)
-X_train, X_val, X_test = data["X_train"], data["X_val"], data["X_test"]
-y_train, y_val, y_test = data["y_train"], data["y_val"], data["y_test"]
-print(X_train.shape, X_train.dtype, y_train.dtype)  # (7000, 8), float32, int64
+Si le kernel n’apparaît pas :
+
+```powershell
+python -m ipykernel install --user --name machineguard-ai --display-name "Python (MachineGuard AI)"
 ```
 
-Utiliser une dimension d'entrée **8** et le label positif **1**. Ne pas refaire les splits,
-le scaling ou l'encodage. Ajouter TensorFlow/Keras seulement lors du développement du MLP.
-Si des class weights sont employés, les calculer à partir de `y_train` uniquement :
-
-```python
-from sklearn.utils.class_weight import compute_class_weight
-
-classes = np.array([0, 1])
-weights = compute_class_weight("balanced", classes=classes, y=y_train)
-class_weight = dict(zip(classes.tolist(), weights.tolist()))
-```
-
-Choisir architecture, hyperparamètres, early stopping et seuil uniquement sur validation.
-Évaluer une fois le modèle final sur le même test ; produire un résultat `mlp` suivant le même
-schema de métriques et sauvegarder le futur modèle séparément. Ne pas réentraîner RF/SVM.
-Aucune conclusion « Deep Learning supérieur au ML » n'est possible à ce stade.
-
-## Transmission à l'étudiant 3 — Streamlit
-
-Cloner et charger les artefacts directement. Les six noms d'entrée et leurs unités sont
-décrits ci-dessus ; `metadata["raw_schema"]` et `feature_names.json` sont les contrats machine.
-Les chemins des modèles, métriques et figures sont dans `metadata["artifacts"]`.
-Voici une **démonstration avec mesures inventées**, pas une observation industrielle réelle :
-
-```python
-import json
-import joblib
-import numpy as np
-import pandas as pd
-
-preprocessor = joblib.load("models/preprocessor.joblib")
-model = joblib.load("models/random_forest.joblib")
-with open("results/metadata.json", encoding="utf-8") as file:
-    metadata = json.load(file)
-
-raw = pd.DataFrame([{
-    "Type": "M",
-    "Air temperature [K]": 300.0,
-    "Process temperature [K]": 310.0,
-    "Rotational speed [rpm]": 1500,
-    "Torque [Nm]": 40.0,
-    "Tool wear [min]": 100,
-}])
-raw = raw.loc[:, metadata["feature_names"]["original_input_features"]]
-transformed = preprocessor.transform(raw).astype(np.float32)
-assert transformed.shape == (1, 8)
-probability = float(model.predict_proba(transformed)[0, 1])
-threshold = metadata["models"]["random_forest"]["threshold"]
-prediction = int(probability >= threshold)
-print({"failure_probability": probability, "threshold": threshold, "prediction": prediction})
-```
-
-**Appliquer le préprocesseur exactement une fois.** Ne jamais scaler de nouveau les arrays
-transformés. Pour SVM, charger `models/svm.joblib` et son propre seuil `metadata["models"]["svm"]`.
-Utiliser `predict_proba` et le seuil stocké, pas `predict` avec son seuil/règle par défaut.
-Valider les catégories L/M/H, types, valeurs finies et unités dans le futur formulaire.
-Ajouter Streamlit au moment de développer l'application, sans réentraîner les modèles.
-La probabilité affichée doit rester présentée comme un score du modèle académique.
-
-## Vérifications et reproductibilité
+Les notebooks résolvent les chemins depuis la racine ou `notebooks/`. Le CSV officiel est déjà inclus.
+Relancer 02 régénère les metadata ; relancer 03 immédiatement après pour remettre les résultats en cohérence.
+Une fois le MLP intégré, préserver ses metadata avant toute régénération et coordonner celle-ci avec l’étudiant 2.
+Les temps de fit peuvent varier selon le matériel. `requirements.txt` fixe les dépendances directes,
+sans verrouiller toutes les dépendances transitives.
 
 Les trois notebooks ont été exécutés dans un environnement virtuel neuf sous Python 3.12.
 Les assertions vérifient les dimensions/labels, l'exclusion des colonnes interdites, la disjonction
@@ -327,7 +644,7 @@ toutes les métriques depuis les modèles/arrays sauvegardés et testé l'infér
 Les PNG et liens d'images ont aussi été contrôlés. Le dataset et les modèles sont versionnés,
 contrairement aux environnements, caches, secrets et outils temporaires.
 
-## Dépannage
+## 11. Dépannage
 
 - `ModuleNotFoundError` : vérifier l'environnement actif et le kernel, réinstaller requirements.
 - `sparse_output` inconnu ou avertissement de version joblib : utiliser les versions fixées.
@@ -337,8 +654,14 @@ contrairement aux environnements, caches, secrets et outils temporaires.
 - PowerShell bloque `Activate.ps1` : utiliser directement `.venv\Scripts\python.exe -m pip install -r requirements.txt`
   puis `.venv\Scripts\jupyter.exe notebook`, sans modifier la politique de sécurité de la machine.
 - Légères variations de temps ou d'arrondis : normales entre matériels ; conserver seed et versions.
+- `Permission denied` au push : accepter l’invitation de collaboration ou utiliser le parcours Fork.
+  Un dépôt public permet le clonage, mais n’accorde pas automatiquement le droit de pousser.
+- `Author identity unknown` au commit : configurer `git config user.name "Votre nom"` et
+  `git config user.email "votre-adresse-verifiee@example.com"` avec ses propres informations.
+- `requirements-dl.txt`, `requirements-app.txt` ou `app.py` introuvable : ces fichiers sont des
+  **livrables futurs** ; les créer dans sa branche avant d’exécuter leurs commandes.
 
-## Limites et suite
+## 12. Limites et prochaines étapes
 
 La taille réduite des classes positives rend les métriques sensibles au split. Les résultats
 décrivent un seul découpage, sans intervalle de confiance ni validation externe. Le seuil choisi
@@ -347,3 +670,7 @@ peuvent rendre le benchmark plus facile que des données terrain ; les incohére
 Une future étude devra évaluer des données réelles, des splits temporels/groupés, la calibration,
 les coûts des faux négatifs et faux positifs, et la stabilité des résultats.
 Le MLP, la comparaison Deep Learning et Streamlit restent à réaliser par les étudiants 2 et 3.
+
+---
+
+**Point d’entrée de l’équipe :** installer → vérifier les artefacts → travailler sur sa branche → tester → ouvrir une Pull Request.
